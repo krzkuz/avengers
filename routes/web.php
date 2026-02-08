@@ -27,6 +27,8 @@ Route::middleware('auth')->group(function () {
         ->name('companies.users.index');
     Route::post('companies/{company}/users', [CompanyUserController::class, 'attach'])
         ->name('companies.users.attach');
+    Route::put('companies/{company}/users/{user}', [CompanyUserController::class, 'setCaptain'])
+        ->name('companies.users.setCaptain');
     Route::delete('companies/{company}/users/{user}', [CompanyUserController::class, 'detach'])
         ->name('companies.users.detach');
 });

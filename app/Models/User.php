@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -29,8 +30,16 @@ class User extends Authenticatable
         ];
     }
 
-    public function companies()
+    public function companies(): BelongsToMany
     {
         return $this->belongsToMany(Company::class)->withTimestamps();
+    }
+
+    public function isCaptainInCompany(Company $company): bool
+    {
+        return $this->companies()
+            ->wherePivot('company_id', $company->id)
+            ->wherePivot('is_captain', true)
+            ->exists();
     }
 }

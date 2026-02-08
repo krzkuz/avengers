@@ -15,13 +15,13 @@
                 </div>
             @endif
 
-            @php
-                $isCompanyMember = auth()->user()->companies()->where('company_id', $company->id)->exists();
-            @endphp
-
-            @if(!$isCompanyMember)
+            @if($users->isEmpty())
                 <div class="alert alert-warning">
-                    <strong>Notice:</strong> You are not a member of this company. Only company members can remove users.
+                    <strong>Notice:</strong> No users here. First user becomes captain.
+                </div>
+            @elseif(!$isCaptain)
+                <div class="alert alert-warning">
+                    <strong>Notice:</strong> You are not a captain in this company. Only captains can manage users.
                 </div>
             @endif
 
@@ -79,16 +79,26 @@
                                         @if($user->id === auth()->id())
                                             <span class="badge bg-info">You</span>
                                         @endif
+                                        @if($user->isCaptainInCompany($company))
+                                            <span class="badge bg-warning">Captain</span>
+                                        @endif
                                     </td>
                                     <td>{{ $user->email }}</td>
                                     <td>{{ $user->pivot->created_at ? $user->pivot->created_at->format('Y-m-d H:i') : 'N/A' }}</td>
                                     <td>
-                                        @if($isCompanyMember)
+                                        @if($isCaptain)
                                             <form action="{{ route('companies.users.detach', [$company, $user]) }}" method="POST" class="d-inline">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Remove this user from company?')">Remove</button>
                                             </form>
+                                            @if(!$user->isCaptainInCompany($company))
+                                                <form action="{{ route('companies.users.setCaptain', [$company, $user]) }}" method="POST" class="d-inline">
+                                                    @csrf
+                                                    @method('PUT')
+                                                    <button type="submit" class="btn btn-sm btn-warning" onclick="return confirm('Do you want to set this user as captain?')">Set as captain</button>
+                                                </form>
+                                            @endif
                                         @else
                                             <span class="text-muted small">No permission</span>
                                         @endif
